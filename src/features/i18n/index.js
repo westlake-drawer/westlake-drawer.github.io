@@ -111,6 +111,8 @@ const THEME_PAIRS = [
   ['Electronic Information', '电子信息工程'],
   ['Artificial Intelligence', '人工智能'],
   ['Clinical Medicine', '临床医学'],
+  ['Language', '语言'],
+  ['General Education', '通识'],
   ['Governance', '组织章程'],
   ['Academic Integrity', '学术诚信'],
   ['Contributor Licence', '贡献者许可'],
