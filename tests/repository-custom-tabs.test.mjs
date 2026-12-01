@@ -71,7 +71,10 @@ test('Quantum Mechanics TOC preserves all PDF topics, hierarchy, numbers, and pr
 
 test('FAA renders both declared volumes in one TOC tab with a document selector', async () => {
   const filePath = path.join(contentRoot, 'docs/notes/math/fundamental-algebra-analysis/2025-fall-2026-spring/westlake-drawer/index.md');
-  const overview = await readFile(filePath, 'utf8');
+  // Normalise line endings: a Windows checkout uses CRLF while CI uses LF.
+  const overview = (await readFile(filePath, 'utf8'))
+    .split(String.fromCharCode(13) + String.fromCharCode(10))
+    .join(String.fromCharCode(10));
   const {frontMatter} = await DEFAULT_PARSE_FRONT_MATTER({filePath, fileContent: overview});
   const declared = frontMatter.repositoryTabs.find(({id}) => id === 'toc');
   assert.deepEqual(declared.documents.map(({id}) => id), ['volume-i', 'volume-ii']);
