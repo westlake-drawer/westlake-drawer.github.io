@@ -18,6 +18,7 @@ import ContentVisibility from '@theme/ContentVisibility';
 import RepositoryContributors from '@site/src/features/repositories';
 import DocumentTabs from '@site/src/features/repositories/DocumentTabs';
 import RepositoryDocumentContent from '@site/src/features/repositories/RepositoryDocumentContent';
+import PdfOpenLink from '@site/src/features/repositories/PdfOpenLink';
 import useRepositoryDocument from '@site/src/features/repositories/useRepositoryDocument';
 import TOC from '@theme/TOC';
 import TOCCollapsible from '@theme/TOCCollapsible';
@@ -63,8 +64,13 @@ function RepositoryDocument({children, frontMatter, metadata, toc, repositories}
             {overview ? <DocItemContent>{children}</DocItemContent> : (
               <>
                 {!documentData?.toc?.some(({level}) => level === 1) && (
-                  <h1>{view === 'readme' ? metadata.title
-                    : documentData?.label ?? views.find(({value}) => value === view)?.label}</h1>
+                  <div className={styles.documentHeader}>
+                    <h1>{view === 'readme' ? metadata.title
+                      : documentData?.label ?? views.find(({value}) => value === view)?.label}</h1>
+                    {view === 'pdf' && documentData?.pdfSource && (
+                      <PdfOpenLink source={documentData.pdfSource} />
+                    )}
+                  </div>
                 )}
                 <RepositoryDocumentContent
                   {...{repositories, repository, documentData, view, documents, selectedDocument}}

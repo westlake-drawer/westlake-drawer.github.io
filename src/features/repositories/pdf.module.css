@@ -2,17 +2,12 @@
   min-width: 0;
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-  font-size: 13px;
-}
-
-.actions a {
+.openLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .reader {
