@@ -52,6 +52,12 @@ test('handles nested braces, font commands, accents, escaped characters, comment
   assert.equal(quotes.title, "Dirac's Notation");
 });
 
+test('ignores spacing commands emitted by document classes in numbering', () => {
+  const [entry] = parseLatexToc(String.raw`\contentsline {chapter}{\numberline {Chapter 1\hspace {.3em}}Preparations}{5}{chapter.1}`);
+  assert.equal(entry.number, 'Chapter 1');
+  assert.equal(entry.title, 'Preparations');
+});
+
 test('renders math with KaTeX and uses texorpdfstring fallback without expanding arbitrary macros', () => {
   const [math, fallback] = parseLatexToc(String.raw`
 \contentsline{section}{States $|\psi\rangle$ and \ensuremath{\alpha_1}}{1}
