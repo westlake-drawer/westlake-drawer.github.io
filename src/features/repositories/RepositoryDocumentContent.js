@@ -1,5 +1,8 @@
 import React, {lazy, Suspense} from 'react';
+import {ExternalLink} from 'lucide-react';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import AnimatedIcon from '@site/src/components/AnimatedIcon';
+import pdfStyles from './pdf.module.css';
 import styles from './documents.module.css';
 import {documentViews} from './documents.mjs';
 import CourseOutline from './CourseOutline';
@@ -10,6 +13,7 @@ export default function RepositoryDocumentContent({
   repositories, repository, documentData, view, onSelect,
   documents = [], selectedDocument, onSelectDocument,
 }) {
+  const pdfAssets = usePluginData('pdf-previews');
   const documentPicker = documents.length > 1 && (
     <label className={styles.repositorySelect}>
       Document
@@ -19,12 +23,21 @@ export default function RepositoryDocumentContent({
     </label>
   );
   if (view === 'pdf') {
+    const pdfSource = documentData?.pdfSource;
+    const pdfUrl = pdfSource ? (pdfAssets?.[pdfSource.url] ?? pdfSource.url) : undefined;
     return (
       <>
+        {pdfUrl && (
+          <div className={pdfStyles.actions}>
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={16} /> Open PDF in new tab
+            </a>
+          </div>
+        )}
         {documentPicker}
-        {documentData?.pdfSource && (
+        {pdfSource && (
           <Suspense fallback={<p role="status">Loading PDF viewer...</p>}>
-            <PdfPreview key={documentData.pdfSource.url} source={documentData.pdfSource} />
+            <PdfPreview key={pdfSource.url} source={pdfSource} />
           </Suspense>
         )}
       </>
