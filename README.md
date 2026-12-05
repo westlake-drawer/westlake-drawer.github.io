@@ -44,9 +44,8 @@ for authoring and automatic navigation conventions.
 ## Publishing
 
 Production is built and served by the beta host at
-**https://westlake-drawer.betasdc.duckdns.org/**. GitHub stores the source and
-PDF assets. The GitHub Pages workflow remains available as a manual/scheduled
-fallback, but beta is the primary publisher.
+**https://westlake-drawer.betasdc.duckdns.org/**. GitHub only stores the source
+and PDF assets; it does not build or deploy this site.
 
 The beta pipeline uses `scripts/deploy-beta.sh`:
 
@@ -66,7 +65,6 @@ The nginx vhost is installed separately in `/etc/betasdc/westlake-drawer.nginx.c
 - `lib/`, `plugins/`: navigation, repository data, Markdown and LaTeX rendering.
 - `scripts/`: content preparation, synchronization, build planning, PDF checks, and beta deployment.
 - `deploy/systemd/`: beta build/check timers and installer.
-- `.github/workflows/pages.yml`: optional GitHub Pages fallback.
 - `tests/`: engine tests and integration checks against checked-out content.
 
 ## PDF Previews
@@ -97,5 +95,5 @@ contents into Markdown or recolor the document itself.
 The repository retains the original site's commit history for traceability.
 Generated compatibility pages redirect `/notes-index/...` to the corresponding
 root-domain routes while preserving document-tab queries and heading fragments.
-GitHub Pages remains an optional fallback. Beta is the primary production
-publisher; use the Pages workflow only when explicitly needed.
+Beta is the sole production publisher. The former GitHub Pages deployment no
+longer receives workflow updates.
