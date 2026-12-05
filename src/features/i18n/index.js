@@ -59,9 +59,8 @@ const STRINGS = {
   'prompt.resources': {en: 'resources', zh: '条资源'},
 
   'mcp.agent': {en: 'Agent', zh: '客户端'},
-  'mcp.replace': {en: 'Replace', zh: '把'},
-  'mcp.with': {en: 'with the absolute path of', zh: '换成'},
-  'mcp.unlisted': {en: 'If your client is not listed, it almost certainly accepts the JSON form above.', zh: '如果客户端不在列表里，基本都接受上面的 JSON 配置。'},
+  'mcp.hint': {en: 'npx downloads the package on first run - no clone, no install step. If your client is not listed, it almost certainly accepts the JSON form above.', zh: 'npx 会在首次运行时自动下载包——无需克隆仓库、无需手动安装。如果客户端不在列表里，基本都接受上面的 JSON 配置。'},
+  'mcp.windows': {en: 'Windows: if your client cannot spawn npx, wrap the command with cmd /c.', zh: 'Windows：如果客户端无法启动 npx，用 cmd /c 包装命令。'},
 
   'submit.open': {en: 'Open a submission issue', zh: '打开提交 issue'},
   'submit.copy': {en: 'Copy the template', zh: '复制模板'},

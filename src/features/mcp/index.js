@@ -2,15 +2,15 @@ import React, {useState} from 'react';
 import {useLang} from '@site/src/features/i18n';
 import styles from './styles.module.css';
 
-const PATH = '/absolute/path/to/mcp/index.js';
+const PKG = 'westlake-drawer-mcp';
 
 const AGENTS = [
   {
     id: 'claude',
     label: 'Claude',
-    note: 'Claude Code. Run this in the repository folder.',
+    note: 'Claude Code. One command, works in every project.',
     language: 'bash',
-    code: 'claude mcp add westlake-drawer -- node "$(pwd)/mcp/index.js"',
+    code: 'claude mcp add --scope user westlake-drawer -- npx -y westlake-drawer-mcp',
   },
   {
     id: 'codex',
@@ -18,8 +18,8 @@ const AGENTS = [
     note: 'In ~/.codex/config.toml.',
     language: 'toml',
     code: `[mcp_servers.westlake-drawer]
-command = "node"
-args = ["${PATH}"]`,
+command = "npx"
+args = ["-y", "${PKG}"]`,
   },
   {
     id: 'dsh',
@@ -29,8 +29,8 @@ args = ["${PATH}"]`,
     code: `{
   "mcpServers": {
     "westlake-drawer": {
-      "command": "node",
-      "args": ["${PATH}"]
+      "command": "npx",
+      "args": ["-y", "${PKG}"]
     }
   }
 }`,
@@ -38,13 +38,14 @@ args = ["${PATH}"]`,
   {
     id: 'opencode',
     label: 'OpenCode',
-    note: 'In opencode.json.',
+    note: 'In opencode.json (global or per project).',
     language: 'json',
     code: `{
   "mcp": {
     "westlake-drawer": {
       "type": "local",
-      "command": ["node", "${PATH}"]
+      "command": ["npx", "-y", "${PKG}"],
+      "enabled": true
     }
   }
 }`,
@@ -57,8 +58,8 @@ args = ["${PATH}"]`,
     code: `{
   "mcpServers": {
     "westlake-drawer": {
-      "command": "node",
-      "args": ["${PATH}"]
+      "command": "npx",
+      "args": ["-y", "${PKG}"]
     }
   }
 }`,
@@ -71,8 +72,8 @@ args = ["${PATH}"]`,
     code: `{
   "mcpServers": {
     "westlake-drawer": {
-      "command": "node",
-      "args": ["${PATH}"]
+      "command": "npx",
+      "args": ["-y", "${PKG}"]
     }
   }
 }`,
@@ -103,7 +104,7 @@ export default function McpSetup() {
       <p className={styles.note}>{agent.note}</p>
       <pre className={styles.code}><code>{agent.code}</code></pre>
       <p className={styles.hint}>
-        {t('mcp.replace')} <code>{PATH}</code> {t('mcp.with')} <code>mcp/index.js</code>. {t('mcp.unlisted')}
+        {t('mcp.hint')} {t('mcp.windows')}
       </p>
     </div>
   );
