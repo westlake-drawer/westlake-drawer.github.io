@@ -14,6 +14,7 @@ export default function remarkRepositoryContributors() {
     ) {
       delete file.data.frontMatter.githubRepositories;
       file.data.frontMatter.repositoryTabs = [];
+      delete file.data.frontMatter.pdfSources;
       return;
     }
     const repositories = repositoriesFromTree(tree);

@@ -23,6 +23,7 @@ export default function pdfPreviews(context) {
         const {frontMatter} = await DEFAULT_PARSE_FRONT_MATTER({
           filePath, fileContent: await readFile(filePath, 'utf8'),
         });
+        for (const source of frontMatter.pdfSources ?? []) add(source);
         for (const tab of frontMatter.repositoryTabs ?? []) {
           for (const document of tab.documents ?? [tab]) {
             add(document.source);

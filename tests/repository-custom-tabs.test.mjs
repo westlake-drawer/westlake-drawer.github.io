@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import remarkRepositoryTabs from '../plugins/remark-repository-tabs.mjs';
 import {loadLocalTabSources} from '../lib/local-repository-tabs.mjs';
-import {documentViews, resolveDocumentView} from '../src/features/repositories/documents.mjs';
+import {documentViews, getDocumentViews, getPdfDocuments, resolveDocumentView} from '../src/features/repositories/documents.mjs';
 import {parseLatexToc} from '../lib/latex-toc.mjs';
 import {contentRoot} from '../lib/content-source.mjs';
 import {DEFAULT_PARSE_FRONT_MATTER} from '@docusaurus/utils';
@@ -153,6 +153,34 @@ test('LaTeX tabs reuse the outline renderer and validate optional PDF sources', 
   await assert.rejects(remarkRepositoryTabs({sources})(null,
     file([{id: 'toc', label: 'TOC', file: filename, source: {label: 'Bad', url: 'file:///etc/passwd'}}])),
   /Invalid course outline/);
+});
+
+test('PDF sources create only the generated PDF tab, without a local TOC or custom tab', async () => {
+  const pdfSources = [
+    {label: 'English PDF', url: 'https://example.com/en.pdf'},
+    {label: 'Chinese PDF', url: 'https://example.com/zh.pdf'},
+  ];
+  const data = file([]);
+  data.data.frontMatter.pdfSources = pdfSources;
+  await remarkRepositoryTabs({sources})(null, data);
+  const documents = data.data.frontMatter.repositoryTabDocuments;
+  assert.deepEqual(documents.map(({pdfSource}) => pdfSource), pdfSources);
+  assert.deepEqual(documents.map(({preview}) => preview), [true, true]);
+  assert.deepEqual(getDocumentViews(documents).map(({value}) => value),
+    ['overview', 'pdf', 'readme', 'contributing', 'license']);
+  assert.deepEqual(getPdfDocuments(documents).map(({label}) => label),
+    ['English PDF', 'Chinese PDF']);
+});
+
+test('PDF sources require a repository link and safe HTTPS URLs', async () => {
+  const transform = remarkRepositoryTabs({sources});
+  const data = file([]);
+  data.data.frontMatter.pdfSources = [{label: 'Bad', url: 'file:///etc/passwd'}];
+  await assert.rejects(transform(null, data), /Invalid course outline/);
+  const noRepository = file([]);
+  noRepository.data.frontMatter.githubRepositories = [];
+  noRepository.data.frontMatter.pdfSources = [{label: 'PDF', url: 'https://example.com/notes.pdf'}];
+  await assert.rejects(transform(null, noRepository), /requires a page linking/);
 });
 
 test('renders declared custom tabs with scoped headings and deployment-aware local links', async () => {

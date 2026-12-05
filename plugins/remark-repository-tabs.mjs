@@ -33,10 +33,13 @@ export default function remarkRepositoryTabs({sources = {}, baseUrl = '/', sourc
   return async (_tree, file) => {
     const frontMatter = file.data.frontMatter;
     const tabs = frontMatter.repositoryTabs ?? [];
+    const pdfSources = frontMatter.pdfSources ?? [];
     if (!Array.isArray(tabs)) throw new Error('repositoryTabs must be an array');
-    if (tabs.length && !frontMatter.githubRepositories?.length) {
-      throw new Error('repositoryTabs requires a page linking to a GitHub repository');
+    if (!Array.isArray(pdfSources)) throw new Error('pdfSources must be an array');
+    if ((tabs.length || pdfSources.length) && !frontMatter.githubRepositories?.length) {
+      throw new Error('repositoryTabs/pdfSources requires a page linking to a GitHub repository');
     }
+    for (const source of pdfSources) validatePdfSource(source);
     const ids = new Set(documentViews.map(({value}) => value));
     for (const tab of tabs) {
       if (!tab || !validId(tab.id) || ids.has(tab.id) || !validLabel(tab.label)
@@ -44,7 +47,15 @@ export default function remarkRepositoryTabs({sources = {}, baseUrl = '/', sourc
       ids.add(tab.id);
     }
     const scopes = new Set(ids);
-    frontMatter.repositoryTabDocuments = [];
+    frontMatter.repositoryTabDocuments = pdfSources.map((source, index) => ({
+      id: `pdf-source-${index + 1}`,
+      label: source.label,
+      scope: `pdf--${index + 1}`,
+      pdfSource: source,
+      local: true,
+      status: 'ready',
+      preview: true,
+    }));
     for (const tab of tabs) {
       if (tab.documents === undefined) {
         frontMatter.repositoryTabDocuments.push(

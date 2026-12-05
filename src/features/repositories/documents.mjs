@@ -20,7 +20,8 @@ export function getPdfDocuments(customDocuments = []) {
 }
 
 export function getDocumentViews(customDocuments = []) {
-  const custom = customDocuments.map(({id, label}) => ({value: id, label}));
+  const custom = customDocuments.filter((document) => !document.preview)
+    .map(({id, label}) => ({value: id, label}));
   return [
     documentViews[0],
     ...custom.filter(({value}) => value === 'toc'),
