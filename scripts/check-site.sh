@@ -26,8 +26,10 @@ echo "OK 404 response"
 
 pdf=$(find "$RELEASE_ROOT/current/pdf-previews" -maxdepth 1 -name '*.pdf' -print -quit 2>/dev/null || true)
 [ -n "$pdf" ] || fail 'no cached PDF in current release'
-pdf_bytes=$("${CURL[@]}" "https://$HOST/pdf-previews/$(basename "$pdf")")
-grep -aq '%PDF-' <<<"$pdf_bytes" || fail 'PDF preview content'
+pdf_tmp=$(mktemp)
+trap 'rm -f "$pdf_tmp"' EXIT
+"${CURL[@]}" "https://$HOST/pdf-previews/$(basename "$pdf")" -o "$pdf_tmp"
+grep -aq '%PDF-' "$pdf_tmp" || fail 'PDF preview content'
 echo "OK PDF preview"
 
 echo "site health: ok"
