@@ -1,0 +1,26 @@
+[Unit]
+Description=Check Westlake Drawer PDFs and site health
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jet
+Group=jet
+WorkingDirectory=/home/jet/westlake-drawer/engine
+Environment=HOME=/home/jet
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NOTES_CONTENT_DIR=/home/jet/westlake-drawer/content
+LoadCredential=github-token:/home/jet/.config/westlake-drawer/github-token
+ExecStart=/home/jet/westlake-drawer/engine/scripts/deploy-beta.sh --check-only
+Nice=10
+MemoryMax=2G
+CPUQuota=100%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectHome=false
+ReadWritePaths=/home/jet/westlake-drawer /srv/westlake-drawer

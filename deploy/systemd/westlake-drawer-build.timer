@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Westlake Drawer build on beta
+
+[Timer]
+OnCalendar=*-*-* 03:23:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=westlake-drawer-build.service
+
+[Install]
+WantedBy=timers.target

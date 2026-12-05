@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Westlake Drawer PDF and site health check
+
+[Timer]
+OnCalendar=Sun *-*-* 04:17:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=westlake-drawer-check.service
+
+[Install]
+WantedBy=timers.target

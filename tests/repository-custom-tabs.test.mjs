@@ -107,7 +107,7 @@ test('FAA renders both declared volumes in one TOC tab with a document selector'
 
 test('a single TOC tab can mix Markdown and LaTeX documents with independent PDF sources and anchors', async () => {
   const tocFile = 'content/repository-tabs/second.toc';
-  const pdf = (name) => ({label: name, url: `https://example.com/${name}.pdf`});
+  const pdf = (name) => ({label: name, url: `https://github.com/owner/repo/releases/download/v1/${name}.pdf`});
   const documents = [
     {id: 'first', label: 'Volume I', file: filename, source: pdf('first')},
     {id: 'second', label: 'Volume II', file: tocFile, source: pdf('second')},
@@ -143,7 +143,7 @@ test('rejects ambiguous, empty, duplicate, nested, and colliding document groups
 test('LaTeX tabs reuse the outline renderer and validate optional PDF sources', async () => {
   const filename = 'content/repository-tabs/example.toc';
   const sources = {[filename]: '\\contentsline{section}{A \\& B}{7}{section.1}'};
-  const source = {label: 'PDF', url: 'https://example.com/notes.pdf'};
+  const source = {label: 'PDF', url: 'https://github.com/owner/repo/releases/download/v1/notes.pdf'};
   const data = file([{id: 'toc', label: 'TOC', file: filename, source}]);
   await remarkRepositoryTabs({sources, sourceBase: 'https://github.com/owner/site/blob/main/'})(null, data);
   const [document] = data.data.frontMatter.repositoryTabDocuments;
@@ -157,8 +157,8 @@ test('LaTeX tabs reuse the outline renderer and validate optional PDF sources', 
 
 test('PDF sources create only the generated PDF tab, without a local TOC or custom tab', async () => {
   const pdfSources = [
-    {label: 'English PDF', url: 'https://example.com/en.pdf'},
-    {label: 'Chinese PDF', url: 'https://example.com/zh.pdf'},
+    {id: 'en', label: 'English PDF', url: 'https://github.com/owner/repo/releases/download/v1/en.pdf'},
+    {id: 'zh', label: 'Chinese PDF', url: 'https://github.com/owner/repo/releases/download/v1/zh.pdf'},
   ];
   const data = file([]);
   data.data.frontMatter.pdfSources = pdfSources;
@@ -166,10 +166,32 @@ test('PDF sources create only the generated PDF tab, without a local TOC or cust
   const documents = data.data.frontMatter.repositoryTabDocuments;
   assert.deepEqual(documents.map(({pdfSource}) => pdfSource), pdfSources);
   assert.deepEqual(documents.map(({preview}) => preview), [true, true]);
+  assert.deepEqual(documents.map(({scope}) => scope), ['pdf--en', 'pdf--zh']);
   assert.deepEqual(getDocumentViews(documents).map(({value}) => value),
     ['overview', 'pdf', 'readme', 'contributing', 'license']);
   assert.deepEqual(getPdfDocuments(documents).map(({label}) => label),
     ['English PDF', 'Chinese PDF']);
+});
+
+test('PDF sources use stable URL hashes by default and reject invalid ids', async () => {
+  const first = {label: 'One', url: 'https://github.com/owner/repo/releases/download/v1/one.pdf'};
+  const second = {label: 'Two', url: 'https://github.com/owner/repo/releases/download/v1/two.pdf'};
+  const forward = file([]);
+  forward.data.frontMatter.pdfSources = [first, second];
+  const reverse = file([]);
+  reverse.data.frontMatter.pdfSources = [second, first];
+  await remarkRepositoryTabs({sources})(null, forward);
+  await remarkRepositoryTabs({sources})(null, reverse);
+  const idFor = (data, url) => data.data.frontMatter.repositoryTabDocuments
+    .find((document) => document.pdfSource.url === url).id;
+  assert.equal(idFor(forward, first.url), idFor(reverse, first.url));
+  assert.match(idFor(forward, first.url), /^pdf-[0-9a-f]{12}$/);
+  const invalid = file([]);
+  invalid.data.frontMatter.pdfSources = [{...first, id: 'Bad ID'}];
+  await assert.rejects(remarkRepositoryTabs({sources})(null, invalid), /pdfSources ids/);
+  const duplicate = file([]);
+  duplicate.data.frontMatter.pdfSources = [first, {...second, id: idFor(forward, first.url)}];
+  await assert.rejects(remarkRepositoryTabs({sources})(null, duplicate), /duplicate PDF source/);
 });
 
 test('PDF sources require a repository link and safe HTTPS URLs', async () => {
@@ -179,7 +201,7 @@ test('PDF sources require a repository link and safe HTTPS URLs', async () => {
   await assert.rejects(transform(null, data), /Invalid course outline/);
   const noRepository = file([]);
   noRepository.data.frontMatter.githubRepositories = [];
-  noRepository.data.frontMatter.pdfSources = [{label: 'PDF', url: 'https://example.com/notes.pdf'}];
+  noRepository.data.frontMatter.pdfSources = [{label: 'PDF', url: 'https://github.com/owner/repo/releases/download/v1/notes.pdf'}];
   await assert.rejects(transform(null, noRepository), /requires a page linking/);
 });
 

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {renderReadme} from '../lib/github/documents.mjs';
 import {documentViews} from '../src/features/repositories/documents.mjs';
 import {compileOutline, compileLatexOutline, validatePdfSource} from '../lib/course-outline.mjs';
@@ -47,15 +48,7 @@ export default function remarkRepositoryTabs({sources = {}, baseUrl = '/', sourc
       ids.add(tab.id);
     }
     const scopes = new Set(ids);
-    frontMatter.repositoryTabDocuments = pdfSources.map((source, index) => ({
-      id: `pdf-source-${index + 1}`,
-      label: source.label,
-      scope: `pdf--${index + 1}`,
-      pdfSource: source,
-      local: true,
-      status: 'ready',
-      preview: true,
-    }));
+    frontMatter.repositoryTabDocuments = [];
     for (const tab of tabs) {
       if (tab.documents === undefined) {
         frontMatter.repositoryTabDocuments.push(
@@ -78,6 +71,17 @@ export default function remarkRepositoryTabs({sources = {}, baseUrl = '/', sourc
       }
       frontMatter.repositoryTabDocuments.push({
         id: tab.id, label: tab.label.trim(), documents,
+      });
+    }
+    for (const source of pdfSources) {
+      const id = source.id ?? `pdf-${createHash('sha256').update(source.url).digest('hex').slice(0, 12)}`;
+      if (!validId(id)) invalid('pdfSources ids must match ^[a-z][a-z0-9-]*$');
+      const scope = `pdf--${id}`;
+      if (scopes.has(scope)) invalid(`duplicate PDF source id or scope: ${scope}`);
+      scopes.add(scope);
+      frontMatter.repositoryTabDocuments.push({
+        id, label: source.label, scope, pdfSource: source,
+        local: true, status: 'ready', preview: true,
       });
     }
   };

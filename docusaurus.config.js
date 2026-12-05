@@ -24,7 +24,7 @@ const config = {
   title: 'Westlake Drawer',
   tagline: 'Course Notes Index',
   favicon: 'img/westlake-logo.svg',
-  url: 'https://westlake-drawer.github.io',
+  url: 'https://westlake-drawer.betasdc.duckdns.org',
   baseUrl: '/',
   organizationName: 'westlake-drawer',
   projectName: 'westlake-drawer.github.io',

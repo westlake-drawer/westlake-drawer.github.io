@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {cachePdf, maxPdfBytes, pdfAssetPath} from '../lib/pdf-previews.mjs';
 
-const source = {label: 'Notes', url: 'https://example.org/notes.pdf'};
+const source = {label: 'Notes', url: 'https://github.com/owner/repo/releases/download/v1/notes.pdf'};
 const pdf = '%PDF-1.7\nlocal test';
 
 test('PDF previews cache validated bytes, skip fresh downloads and revalidate expired ETags', async () => {
@@ -37,7 +37,11 @@ test('PDF previews cache validated bytes, skip fresh downloads and revalidate ex
 test('PDF previews reject insecure URLs, HTML, HTTP errors and oversized bodies', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'pdf-preview-'));
   try {
-    await assert.rejects(cachePdf({...source, url: 'http://example.org/a.pdf'}, directory), /HTTPS/);
+    await assert.rejects(cachePdf({...source, url: 'http://github.com/a.pdf'}, directory), /HTTPS/);
+    await assert.rejects(cachePdf({...source, url: 'https://example.org/a.pdf'}, directory), /not allowed/);
+    const redirected = new Response(pdf);
+    Object.defineProperty(redirected, 'url', {value: 'https://example.org/redirected.pdf'});
+    await assert.rejects(cachePdf(source, directory, {fetchImpl: async () => redirected}), /disallowed host/);
     for (const response of [
       new Response('<html>Not a PDF</html>'),
       new Response(null, {status: 404}),

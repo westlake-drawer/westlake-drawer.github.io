@@ -1,9 +1,9 @@
 # Westlake Drawer Website
 
-**[Visit the website](https://westlake-drawer.github.io/)**
+**[Visit the website](https://westlake-drawer.betasdc.duckdns.org/)**
 
 This repository owns the Docusaurus application, theme, rendering, repository
-synchronization, tests, and GitHub Pages deployment.
+synchronization, tests, and the beta deployment tooling.
 
 Content is maintained separately in
 **[westlake-drawer/notes-index](https://github.com/westlake-drawer/notes-index)**:
@@ -43,35 +43,39 @@ for authoring and automatic navigation conventions.
 
 ## Publishing
 
-Use **Actions > Build and Deploy Pages > Run workflow** on `main`, or wait for
-the daily 03:23 UTC+8 run. Pushes to either repository do not automatically
-publish. Daily runs refresh upstream repository information; unchanged effective
-site inputs skip building and deployment.
+Production is built and served by the beta host at
+**https://westlake-drawer.betasdc.duckdns.org/**. GitHub only stores the source
+and PDF assets; it does not build or deploy this site.
 
-The workflow checks out both repositories. Fingerprints include engine inputs
-and content files, but exclude repository documentation and snapshot freshness
-timestamps. It reuses npm, compilation, and repository-data caches. Publication
-state is saved only after a successful deployment. Both branch revisions are
-checked before publishing.
+The beta pipeline uses `scripts/deploy-beta.sh`:
 
-The Pages source must be **GitHub Actions** in this repository, with site
-`baseUrl: '/'`. Content editing links continue to point to `notes-index`.
+- Daily timer at 03:23 Asia/Shanghai with `--refresh`.
+- Manual run: `ssh beta '/home/jet/westlake-drawer/engine/scripts/deploy-beta.sh --refresh'`.
+- Engine code updates are manual: add `--update-engine`.
+- Releases are written to `/srv/westlake-drawer/releases/<UTC>` and switched
+  atomically through `/srv/westlake-drawer/current`.
+- Failed health checks roll back to the previous release.
+- `scripts/plan-pages.mjs` prevents rebuilding unchanged manual runs.
+
+The nginx vhost is installed separately in `/etc/betasdc/westlake-drawer.nginx.conf`.
 
 ## Code Map
 
 - `src/`: application, shared components, theme, and styles.
 - `lib/`, `plugins/`: navigation, repository data, Markdown and LaTeX rendering.
-- `scripts/`: content preparation, synchronization, and build planning.
+- `scripts/`: content preparation, synchronization, build planning, PDF checks, and beta deployment.
+- `deploy/systemd/`: beta build/check timers and installer.
 - `tests/`: engine tests and integration checks against checked-out content.
-- `.github/workflows/pages.yml`: validation, daily refresh, and publication.
 
 ## PDF Previews
 
 A local repository tab's existing `source: {label, url}` declaration also supplies
-a PDF preview tab, placed after TOC and before README. Grouped documents can
-declare separate sources; repeated URLs are previewed once. Legacy `.toc.json`
-outlines can supply their embedded `source` too. No PDF tab appears without a
-declared source. Custom tab IDs must not use the reserved `pdf` identifier.
+a PDF preview tab. Notes with only PDFs can declare top-level `pdfSources`
+without a TOC or other custom tab. Grouped documents can declare separate
+sources; repeated URLs are previewed once. No PDF tab appears without a declared
+source. PDF document IDs are stable when `id` is supplied; otherwise they are
+derived from the URL hash. Custom tab IDs must not use the reserved `pdf`
+identifier. PDF URLs are limited to GitHub-hosted HTTPS sources.
 
 The PDF tab embeds the browser's native PDF reader without custom navigation
 or rendering controls. Available controls depend on the browser. An open-in-new-tab
@@ -91,5 +95,5 @@ contents into Markdown or recolor the document itself.
 The repository retains the original site's commit history for traceability.
 Generated compatibility pages redirect `/notes-index/...` to the corresponding
 root-domain routes while preserving document-tab queries and heading fragments.
-The former project Pages site must be disabled after the root site is verified
-so it no longer shadows those compatibility paths.
+The former GitHub Pages deployment is disabled; beta is the only production
+publisher.

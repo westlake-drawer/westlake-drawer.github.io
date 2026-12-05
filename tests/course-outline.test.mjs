@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileOutline} from '../lib/course-outline.mjs';
 
-const source = {label: 'PDF v1', url: 'https://example.com/notes.pdf'};
+const source = {label: 'PDF v1', url: 'https://github.com/owner/repo/releases/download/v1/notes.pdf'};
 const compile = (changes = {}) => compileOutline(JSON.stringify({
   title: 'Table of Contents', source,
   entries: ['Foundations', {title: 'Dynamics', children: [
@@ -45,6 +45,7 @@ test('outline source is optional and source URLs must be safe HTTPS URLs', () =>
     {source: null}, {source: {...source, label: ''}},
     {source: {...source, url: 'javascript:alert(1)'}},
     {source: {...source, url: 'https://user:password@example.com/notes.pdf'}},
+    {source: {...source, url: 'https://example.com/notes.pdf'}},
   ]) assert.throws(() => compile(changes), /Invalid course outline/);
 });
 

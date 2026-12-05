@@ -66,12 +66,12 @@ test('scoped grouped anchors select the correct tab and document, overriding a s
 });
 
 test('PDF previews reuse declared sources, deduplicate URLs and restore multi-document selection', () => {
-  const source = {label: 'Volume I PDF', url: 'https://example.org/one.pdf'};
+  const source = {label: 'Volume I PDF', url: 'https://github.com/owner/repo/releases/download/v1/one.pdf'};
   const tabs = [{id: 'toc', documents: [
     {id: 'one', scope: 'toc--one', pdfSource: source},
     {id: 'duplicate', scope: 'toc--duplicate', outline: {source}},
     {id: 'two', scope: 'toc--two', outline: {source: {
-      label: 'Volume II PDF', url: 'https://example.org/two.pdf',
+      label: 'Volume II PDF', url: 'https://github.com/owner/repo/releases/download/v1/two.pdf',
     }}},
   ]}];
   assert.deepEqual(getPdfDocuments(tabs).map(({id}) => id), ['toc--one', 'toc--two']);
@@ -81,6 +81,6 @@ test('PDF previews reuse declared sources, deduplicate URLs and restore multi-do
   assert.equal(resolveDocumentView(repositories, '?view=pdf', '', views).view, 'pdf');
   assert.equal(resolveCustomDocument(tabs, 'pdf', '', '').selectedDocument, 'toc--one');
   assert.equal(resolveCustomDocument(tabs, 'pdf', '?document=toc--two', '')
-    .documentData.pdfSource.url, 'https://example.org/two.pdf');
+    .documentData.pdfSource.url, 'https://github.com/owner/repo/releases/download/v1/two.pdf');
   assert.ok(!getDocumentViews(customDocuments).some(({value}) => value === 'pdf'));
 });

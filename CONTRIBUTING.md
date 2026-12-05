@@ -39,13 +39,17 @@ boundary. CI fetches full content history only when a build is required.
 
 ## Deployment Changes
 
-Keep manual publishing and the daily schedule. PRs validate but do not deploy.
-Build planning must account for both repositories, including new/deleted content
-and public repository statistics; freshness-only timestamps should not rebuild.
+Production is built on beta, not GitHub Actions. Use Node.js 22 and run the
+same checks as `scripts/deploy-beta.sh`.
 
-Do not save publication fingerprints before Pages succeeds. Before deploying,
-verify that neither the application nor content branch has moved since checkout.
-Keep the `force_build` and `refresh_repositories` recovery options.
+Keep the manual `--update-engine` gate: content updates may run automatically,
+but engine code changes must be explicitly deployed. Build planning must account
+for both repositories, including new/deleted content and public repository
+statistics; freshness-only timestamps should not rebuild.
+
+Do not save publication fingerprints before the release is live and health
+checks pass. Keep the `--force` and `--refresh` recovery options. Failed health
+checks must leave the previous `current` release in place.
 
 For configuration or rendering changes, add focused regression tests. Preserve
 content repository editing links and the root-domain `baseUrl: '/'`.
