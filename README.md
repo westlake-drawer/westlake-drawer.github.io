@@ -95,5 +95,5 @@ contents into Markdown or recolor the document itself.
 The repository retains the original site's commit history for traceability.
 Generated compatibility pages redirect `/notes-index/...` to the corresponding
 root-domain routes while preserving document-tab queries and heading fragments.
-The former GitHub Pages deployment is disabled; beta is the only production
-publisher.
+The former GitHub Pages deployment no longer receives updates; beta is the
+only production publisher.
