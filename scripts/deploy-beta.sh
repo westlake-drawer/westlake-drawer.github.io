@@ -14,6 +14,7 @@ export HOME=${HOME:-/home/jet}
 export NOTES_CONTENT_DIR=$CONTENT_DIR
 export SITE_HOST SITE_ADDR
 
+ARGS=("$@")
 UPDATE_ENGINE=0
 REFRESH=0
 FORCE=0
@@ -95,11 +96,19 @@ log "fetching content"
 update_repo "$CONTENT_DIR" notes-index
 content_sha=$(git -C "$CONTENT_DIR" rev-parse HEAD)
 
-if [ "$UPDATE_ENGINE" = 1 ]; then
+if [ "$UPDATE_ENGINE" = 1 ] && [ "${WD_ENGINE_UPDATED:-}" != 1 ]; then
   log "updating engine"
+  previous_engine_sha=$engine_sha
   update_repo "$ENGINE_DIR" engine
   engine_sha=$(git -C "$ENGINE_DIR" rev-parse HEAD)
-else
+  if [ "$previous_engine_sha" != "$engine_sha" ]; then
+    log "engine updated; re-executing the updated deploy script"
+    cleanup_generated
+    exec 9>&-
+    export WD_ENGINE_UPDATED=1
+    exec "$ENGINE_DIR/scripts/deploy-beta.sh" "${ARGS[@]}"
+  fi
+elif [ "$UPDATE_ENGINE" != 1 ]; then
   git -C "$ENGINE_DIR" fetch --quiet origin main || true
   if [ "$engine_sha" != "$(git -C "$ENGINE_DIR" rev-parse origin/main 2>/dev/null || echo "$engine_sha")" ]; then
     log "warning: engine is behind origin/main; use --update-engine to update it"
