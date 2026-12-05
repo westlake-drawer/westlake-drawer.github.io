@@ -39,10 +39,22 @@
     scrollbar-width: thin;
   }
 
-  .aside :global(.glass-toc) {
+  /* The aside is itself the sticky, scrollable column. A sticky TOC nested
+     inside it is pinned at its viewport-based offset within that scroll
+     container and paints over the repository card, so any TOC has to stay in
+     normal flow. This also covers @theme/TOC, whose wrapper class is hashed. */
+  .aside > :first-child:not(section) {
     position: static;
-    max-height: 260px;
     margin-bottom: 24px;
+  }
+
+  .aside :global(.glass-toc) {
+    max-height: 260px;
+  }
+
+  .aside :global(.theme-doc-toc-desktop) {
+    max-height: none;
+    overflow-y: visible;
   }
 
   .mobileRepositories,
