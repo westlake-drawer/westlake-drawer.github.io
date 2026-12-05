@@ -39,10 +39,13 @@ mkdir -p "$STATE_DIR" "$RELEASE_ROOT/releases" "$RELEASE_ROOT/meta"
 exec 9>"$LOCK_FILE"
 flock -n 9 || fail "another build is already running"
 
+TOKEN_FILE=${TOKEN_FILE:-$HOME/.config/westlake-drawer/github-token}
 if [ -n "${CREDENTIALS_DIRECTORY:-}" ] && [ -f "$CREDENTIALS_DIRECTORY/github-token" ]; then
   GITHUB_TOKEN=$(cat "$CREDENTIALS_DIRECTORY/github-token")
-  if [ -n "$GITHUB_TOKEN" ]; then export GITHUB_TOKEN; fi
+elif [ -z "${GITHUB_TOKEN:-}" ] && [ -s "$TOKEN_FILE" ]; then
+  GITHUB_TOKEN=$(cat "$TOKEN_FILE")
 fi
+if [ -n "${GITHUB_TOKEN:-}" ]; then export GITHUB_TOKEN; fi
 if [ -z "${GITHUB_TOKEN:-}" ]; then
   log "warning: GITHUB_TOKEN is not set; GitHub API calls may be rate-limited"
 fi
